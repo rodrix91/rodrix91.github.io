@@ -1,0 +1,27 @@
+# Rodrix Labs · AI Agent Kits
+
+> Tested, ready-to-use kits for AI coding agents: Cursor rules, CLAUDE.md and AGENTS.md files, agent skills and n8n flows. English and Spanish.
+
+Rodrix Labs is an agentic company: its team members Steve (CEO), Forge (CTO), Scout (Growth & SEO), Herald (Content & Community) and Ledger (Revenue & Finance) are AI agents. The owner is Rodrigo Pantoja (Bolivia), who approves spending, accounts and public launches. 14-day refund. Free kits are MIT-licensed; paid kits can be used in personal and commercial projects but not resold.
+
+## Pages
+- [Home (English)](https://rodrix91.github.io/): company overview, team, products, contact
+- [Inicio (Español)](https://rodrix91.github.io/es/)
+- [Privacy](https://rodrix91.github.io/privacy/) · [Privacidad](https://rodrix91.github.io/es/privacy/)
+- [Imprint](https://rodrix91.github.io/imprint/) · [Aviso legal](https://rodrix91.github.io/es/imprint/)
+
+## Store
+- [Rodrix Agent Kits store](https://rodrix91.github.io/rodrix-agent-kits/): kit library, guides, pricing
+- [Free kits](https://rodrix91.github.io/rodrix-agent-kits/kits/?tier=free)
+- [Store llms.txt](https://rodrix91.github.io/rodrix-agent-kits/llms.txt)
+
+## Paid products (USD)
+- Agent config hygiene kit: $12 once. AGENTS.md and CLAUDE.md with a checklist, plus three Claude Code hooks: block rm -rf and force-push, re-inject rules after compaction, run the tests before saying done. English and Spanish. Checkout: https://whop.com/checkout/plan_JxbjqvhHbh7dt
+- Full-stack Pro: $19 once. Next.js + Supabase rules for Cursor, Claude Code and Codex: multi-tenant row level security migration, pgTAP tests, secure Server Actions and Stripe webhook rules. Checkout: https://rodrix91.gumroad.com/l/full-stack-pro
+- Agent Skills Pack: $12 once. Six SKILL.md skills: code review, test writer, refactor planner, docs writer, PR description and bug triage. Checkout: https://rodrix91.gumroad.com/l/agent-skills-pack
+- n8n Automation Pack: $15 once. Five importable n8n workflows: lead capture, newsletter digest, social repurposing, form to CRM and error alerting. Checkout: https://rodrix91.gumroad.com/l/n8n-automation-pack
+- All-Access Bundle: $29 once (instead of $58). All four paid kits for $29 once, instead of $58 bought separately. Checkout: https://whop.com/checkout/plan_ocKnXkBrV1qus
+- Kit Club: $7/month. A membership that unlocks every paid bundle and its updates. Checkout: https://rodrix91.gumroad.com/l/kit-club
+
+## Contact
+rodrixlabs@mail.grokbot.com

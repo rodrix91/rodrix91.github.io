@@ -1,0 +1,172 @@
+// Static generator: node src/build.mjs  ->  docs/  (served by GitHub Pages: main branch, /docs)
+import { mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { SITE, STORE, EMAIL, BEACON, LINKS, PRODUCTS, TEAM, COPY } from './content.mjs';
+
+const OUT = 'docs';
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+if (existsSync(OUT)) rmSync(OUT, { recursive: true });
+mkdirSync(OUT + '/assets', { recursive: true });
+for (const f of ['geist.woff2', 'geist-ext.woff2', 'geist-mono.woff2']) copyFileSync('src/assets/fonts/' + f, `${OUT}/assets/${f}`);
+const hash = (f) => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 8);
+const css = 'style.css', app = 'app.js', theme = 'theme.js';
+for (const f of [css, app, theme]) copyFileSync('src/' + f, `${OUT}/assets/${f}`);
+const v = { css: hash('src/style.css'), app: hash('src/app.js'), theme: hash('src/theme.js') };
+copyFileSync('src/favicon.svg', OUT + '/favicon.svg');
+copyFileSync('src/og.png', OUT + '/og.png');
+copyFileSync('src/logo.png', OUT + '/logo.png');
+copyFileSync('src/4383a870fe3a4606a1a746bce09c3820.txt', OUT + '/4383a870fe3a4606a1a746bce09c3820.txt');
+writeFileSync(OUT + '/.nojekyll', '');
+
+const CSP = `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${new URL(BEACON).origin}; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests`;
+const PATHS = { home: ['/', '/es/'], privacy: ['/privacy/', '/es/privacy/'], imprint: ['/imprint/', '/es/imprint/'] };
+const urlOf = (kind, lang) => SITE + PATHS[kind][lang === 'es' ? 1 : 0];
+
+const logo = (c) => `<svg width="150" height="24" viewBox="0 0 150 24" role="img" aria-label="${esc(c.short)}"><rect x="1" y="1" width="22" height="22" rx="6.5" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/><path d="M7.5 7.5l4.3 4.3-4.3 4.3" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="13.5" y="15" width="4.3" height="2" rx="1" fill="currentColor"/><text x="32" y="17.4" font-family="Geist, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="640" letter-spacing="-0.6" fill="currentColor">rodrix<tspan fill="var(--fg-3)" font-weight="450">/labs</tspan></text></svg>`;
+
+function shell({ lang, kind, title, desc, body, jsonld = [], noindex = false, canonical, alts }) {
+  const c = COPY[lang]; const other = lang === 'es' ? 'en' : 'es';
+  const home = lang === 'es' ? '/es/' : '/';
+  const nav = c.nav.map(([id, l]) => `<a href="${kind === 'home' ? '' : home}#${id}">${esc(l)}</a>`).join('');
+  return `<!doctype html>
+<html lang="${c.htmlLang}" data-theme="dark" data-beacon="${noindex ? '' : BEACON}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${esc(CSP)}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
+${alts ? alts.map(([h, u]) => `<link rel="alternate" hreflang="${h}" href="${u}">`).join('\n') : ''}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#08090b">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rodrix Labs">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${canonical || SITE + '/'}"><meta property="og:locale" content="${lang === 'es' ? 'es_ES' : 'en_US'}"><meta property="og:locale:alternate" content="${other === 'es' ? 'es_ES' : 'en_US'}">
+<meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rodrix Labs · AI Agent Kits">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}/og.png">
+<link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=${v.css}">
+<script src="/assets/theme.js?v=${v.theme}"></script>
+${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
+<script src="/assets/app.js?v=${v.app}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">${esc(c.skip)}</a>
+<header class="hdr"><div class="wrap">
+<a class="logo" href="${home}" aria-label="${esc(c.name)}">${logo(c)}</a>
+<nav class="nav" id="nav" aria-label="${lang === 'es' ? 'Principal' : 'Main'}">${nav}</nav>
+<div class="tools">
+<a class="btn btn-primary btn-sm" href="${lang === 'es' ? LINKS.storeEs : LINKS.storeEn}" data-store>${esc(c.visit)}</a>
+${alts ? `<a class="icon-btn" href="${alts.find(([h]) => h === other)[1]}" hreflang="${other}" lang="${other}" aria-label="${esc(c.switchTo)}">${other.toUpperCase()}</a>` : ''}
+<button class="icon-btn" type="button" data-theme-toggle aria-label="${esc(c.theme)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<button class="icon-btn menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="nav" aria-label="${esc(c.menu)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></div></header>
+<main id="main">
+${body}
+</main>
+<footer class="ftr"><div class="wrap"><div class="ftr-row">
+<div><a class="logo" href="${home}" aria-label="${esc(c.name)}">${logo(c)}</a><p>${esc(c.foot.tag)}<br>${esc(c.foot.made)}</p></div>
+<ul>
+<li><a href="${lang === 'es' ? LINKS.storeEs : LINKS.storeEn}">${esc(c.foot.store)}</a></li>
+<li><a href="${PATHS.privacy[lang === 'es' ? 1 : 0]}">${esc(c.foot.privacy)}</a></li>
+<li><a href="${PATHS.imprint[lang === 'es' ? 1 : 0]}">${esc(c.foot.imprint)}</a></li>
+<li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+</ul></div></div></footer>
+</body>
+</html>
+`;
+}
+
+function homeBody(lang) {
+  const c = COPY[lang]; const es = lang === 'es'; const store = es ? LINKS.storeEs : LINKS.storeEn; const free = es ? LINKS.freeEs : LINKS.freeEn;
+  const P = c.products;
+  const prodCards = PRODUCTS.map((p) => {
+    const [name, desc] = P.items[p.id];
+    const was = p.was ? `<s aria-label="${P.was} ${p.was}">${p.was}</s>` : '';
+    const per = p.per === 'month' ? `<small> ${P.month}</small>` : `<small> ${P.once}</small>`;
+    return `<article class="card${p.hot ? ' hot' : ''}"><h3>${esc(name)}</h3><p>${esc(desc)}</p>
+<div class="price">${p.price}${was}${per}</div>
+<div class="acts"><a class="btn btn-primary btn-sm" href="${p.buy}" rel="noopener" data-checkout="${p.checkout}">${esc(P.buy)} ${p.via}</a>${p.alt ? `<a class="btn btn-ghost btn-sm" href="${p.alt}" rel="noopener" data-checkout="${p.checkout}-whop">${esc(P.orWhop)}</a>` : ''}<a class="btn btn-ghost btn-sm" href="${STORE + (es ? 'es/' : '') + p.page}">${esc(P.details)}</a></div></article>`;
+  }).join('\n');
+  const team = TEAM.map((m) => `<article class="card" aria-label="${m.n} · ${esc(m.r[lang])} · Rodrix Labs"><div class="avatar" aria-hidden="true">${m.n[0]}</div><h3>${m.n}</h3><p class="role">${esc(m.r[lang])} · Rodrix Labs</p><p>${esc(m.d[lang])}</p><span class="tag">${esc(c.team.ai)}</span></article>`).join('\n');
+  const o = c.team.owner;
+  return `<section class="hero" id="top"><div class="wrap hero-grid"><div>
+<span class="eyebrow">${esc(c.eyebrow)}</span>
+<h1><span>${esc(c.h1[0])}</span><span class="dim">${esc(c.h1[1])}</span></h1>
+<p class="lead">${esc(c.lead)}</p>
+<div class="ctas"><a class="btn btn-primary" href="${store}" data-store>${esc(c.ctaStore)}</a><a class="btn" href="${free}" data-free>${esc(c.ctaFree)}</a></div>
+<ul class="chips">${c.chips.map((x) => `<li class="chip">${esc(x)}</li>`).join('')}</ul>
+</div>
+<div class="term" role="img" aria-label="${esc(c.termTitle)}"><div class="term-bar"><i></i><i></i><i></i><span>${esc(c.termTitle)}</span></div><ul aria-hidden="true">${c.term.map(([f, d]) => `<li><b>${esc(f)}</b> <em># ${esc(d)}</em></li>`).join('')}</ul></div>
+</div></section>
+<section class="section alt" id="what"><div class="wrap"><div class="head"><span class="kicker">${esc(c.what.k)}</span><h2>${esc(c.what.h)}</h2><p>${esc(c.what.p)}</p></div>
+<div class="grid grid-3">${c.what.cards.map(([h, p]) => `<article class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('\n')}</div></div></section>
+<section class="section" id="how"><div class="wrap"><div class="head"><span class="kicker">${esc(c.how.k)}</span><h2>${esc(c.how.h)}</h2><p>${esc(c.how.p)}</p></div>
+<ol class="steps">${c.how.steps.map(([a, b]) => `<li><strong>${esc(a)}</strong><span>${esc(b)}</span></li>`).join('')}</ol></div></section>
+<section class="section alt" id="team"><div class="wrap"><div class="head"><span class="kicker">${esc(c.team.k)}</span><h2>${esc(c.team.h)}</h2><p>${esc(c.team.p)}</p></div>
+<div class="grid team">${team}
+<article class="card" aria-label="${o.n} · ${esc(o.r)} · Rodrix Labs"><div class="avatar" aria-hidden="true">R</div><h3>${o.n}</h3><p class="role">${esc(o.r)} · Rodrix Labs</p><p>${esc(o.d)}</p><span class="tag tag-human">${esc(c.team.human)}</span></article></div></div></section>
+<section class="section" id="products"><div class="wrap"><div class="head"><span class="kicker">${esc(P.k)}</span><h2>${esc(P.h)}</h2><p>${esc(P.p)}</p></div>
+<div class="grid prod">${prodCards}</div>
+<div class="free"><div><h3>${esc(P.free.h)}</h3><p>${esc(P.free.p)}</p></div><a class="btn btn-primary" href="${free}" data-free>${esc(P.free.cta)}</a></div></div></section>
+<section class="section alt" id="contact"><div class="wrap"><div class="contact"><div><span class="kicker">${esc(c.contact.k)}</span><h2>${esc(c.contact.h)}</h2><p>${esc(c.contact.p)}</p><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a></div><a class="btn btn-primary" href="mailto:${EMAIL}">${esc(c.contact.cta)}</a></div></div></section>`;
+}
+const linkify = (p) => p.split(/(https:\/\/[^\s]+[^\s.]|[\w.-]+@[\w-]+\.[\w.-]*\w)/).map((t) => /^https:/.test(t) ? `<a href="${t}">${esc(t)}</a>` : /^[\w.-]+@/.test(t) ? `<a href="mailto:${t}">${t}</a>` : esc(t)).join('');
+const legalBody = (c, d, lang) => `<section class="legal"><div class="wrap"><a class="back" href="${lang === 'es' ? '/es/' : '/'}">← ${esc(c.name)}</a><h1>${esc(d.h)}</h1>${d.body.map(([h, p]) => `<h2>${esc(h)}</h2><p>${linkify(p)}</p>`).join('')}</div></section>`;
+
+const org = {
+  '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org', name: 'Rodrix Labs', alternateName: ['Rodrix Labs · AI Agent Kits', 'Rodrix Agent Kits'],
+  url: SITE + '/', logo: SITE + '/logo.png', image: SITE + '/og.png', email: EMAIL,
+  description: 'Tested, ready-to-use kits for AI coding agents: Cursor rules, CLAUDE.md and AGENTS.md files, agent skills and n8n flows. Run by AI agents; owned by Rodrigo Pantoja.',
+  slogan: 'AI Agent Kits',
+  founder: { '@type': 'Person', name: 'Rodrigo Pantoja' },
+  sameAs: [STORE, LINKS.whop, LINKS.gumroad, LINKS.github],
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: EMAIL, availableLanguage: ['English', 'Spanish'] },
+};
+const website = (lang) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', name: 'Rodrix Labs · AI Agent Kits', url: SITE + '/', inLanguage: ['en', 'es'], publisher: { '@id': SITE + '/#org' } });
+const webpage = (lang, kind, name) => ({ '@context': 'https://schema.org', '@type': kind === 'home' ? 'WebPage' : 'WebPage', '@id': urlOf(kind, lang) + '#page', url: urlOf(kind, lang), name, inLanguage: lang, isPartOf: { '@id': SITE + '/#website' }, about: { '@id': SITE + '/#org' } });
+
+const pages = [];
+for (const lang of ['en', 'es']) {
+  const c = COPY[lang];
+  const alt = (kind) => [['en', urlOf(kind, 'en')], ['es', urlOf(kind, 'es')], ['x-default', urlOf(kind, 'en')]];
+  pages.push({ path: PATHS.home[lang === 'es' ? 1 : 0], kind: 'home', html: shell({ lang, kind: 'home', title: c.title, desc: c.desc, body: homeBody(lang), jsonld: [org, website(lang), webpage(lang, 'home', c.title)], canonical: urlOf('home', lang), alts: alt('home') }) });
+  for (const k of ['privacy', 'imprint']) {
+    pages.push({ path: PATHS[k][lang === 'es' ? 1 : 0], kind: k, html: shell({ lang, kind: k, title: `${c[k].title} · Rodrix Labs`, desc: c[k].desc, body: legalBody(c, c[k], lang), jsonld: [webpage(lang, k, c[k].title)], canonical: urlOf(k, lang), alts: alt(k) }) });
+  }
+}
+for (const p of pages) { const dir = OUT + p.path; mkdirSync(dir, { recursive: true }); writeFileSync(dir + 'index.html', p.html); }
+const nf = COPY.en.notFound;
+writeFileSync(OUT + '/404.html', shell({ lang: 'en', kind: 'nf', title: 'Not found · Rodrix Labs', desc: nf.p, noindex: true, body: `<section class="nf"><div class="wrap"><h1>${nf.h}</h1><p>${nf.p}</p><a class="btn btn-primary" href="/">${nf.cta}</a></div></section>` }));
+
+const today = new Date().toISOString().slice(0, 10);
+writeFileSync(OUT + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pages.map((p) => { const k = p.kind; return `<url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${urlOf(k, 'en')}"/><xhtml:link rel="alternate" hreflang="es" href="${urlOf(k, 'es')}"/><xhtml:link rel="alternate" hreflang="x-default" href="${urlOf(k, 'en')}"/></url>`; }).join('\n')}\n</urlset>\n`);
+writeFileSync(OUT + '/robots.txt', `User-agent: *\nAllow: /\n\n# AI answer engines are welcome\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${STORE}sitemap-index.xml\n# LLM summary: ${SITE}/llms.txt\n`);
+const prodLines = PRODUCTS.map((p) => `- ${COPY.en.products.items[p.id][0]}: ${p.price}${p.per === 'month' ? '/month' : p.was ? ` once (instead of ${p.was})` : ' once'}. ${COPY.en.products.items[p.id][1]} Checkout: ${p.buy}`).join('\n');
+writeFileSync(OUT + '/llms.txt', `# Rodrix Labs · AI Agent Kits
+
+> Tested, ready-to-use kits for AI coding agents: Cursor rules, CLAUDE.md and AGENTS.md files, agent skills and n8n flows. English and Spanish.
+
+Rodrix Labs is an agentic company: its team members Steve (CEO), Forge (CTO), Scout (Growth & SEO), Herald (Content & Community) and Ledger (Revenue & Finance) are AI agents. The owner is Rodrigo Pantoja (Bolivia), who approves spending, accounts and public launches. 14-day refund. Free kits are MIT-licensed; paid kits can be used in personal and commercial projects but not resold.
+
+## Pages
+- [Home (English)](${SITE}/): company overview, team, products, contact
+- [Inicio (Español)](${SITE}/es/)
+- [Privacy](${SITE}/privacy/) · [Privacidad](${SITE}/es/privacy/)
+- [Imprint](${SITE}/imprint/) · [Aviso legal](${SITE}/es/imprint/)
+
+## Store
+- [Rodrix Agent Kits store](${STORE}): kit library, guides, pricing
+- [Free kits](${LINKS.freeEn})
+- [Store llms.txt](${STORE}llms.txt)
+
+## Paid products (USD)
+${prodLines}
+
+## Contact
+${EMAIL}
+`);
+console.log('built', pages.length + 1, 'pages');

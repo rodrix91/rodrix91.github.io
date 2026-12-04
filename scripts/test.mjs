@@ -1,0 +1,92 @@
+// Offline checks on docs/ (build first). External link status is checked with `node scripts/test.mjs --external` or against the live site with `--live`.
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+import { serve } from './serve.mjs';
+import { SITE, PRODUCTS, TEAM, EMAIL } from '../src/content.mjs';
+
+const LIVE = process.argv.includes('--live'); const EXT = process.argv.includes('--external') || LIVE;
+let fails = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fails++; };
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+const htmls = walk('docs').filter((f) => f.endsWith('.html'));
+const PAGES = ['/', '/es/', '/privacy/', '/es/privacy/', '/imprint/', '/es/imprint/'];
+
+// --- static content rules
+const all = walk('docs').filter((f) => /\.(html|txt|xml)$/.test(f)).map((f) => [f, readFileSync(f, 'utf8')]);
+for (const [f, t] of all) ok(!/RODRX_NOVA|linkedin\.com|instagram\.com|x\.com\/|twitter\.com\/(?!intent)/i.test(t.replace(/<meta name="twitter:[^>]*>/g, '')), `no personal social / LinkedIn links: ${f}`);
+for (const [f, t] of all) ok(!/(sk_live|api[_-]?key|secret|token)=?["':]?\s*[A-Za-z0-9]{24,}/i.test(t), `no secret-looking strings: ${f}`);
+const ids = [...readFileSync('docs/index.html', 'utf8').matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+ok(['what', 'how', 'team', 'products', 'contact'].every((i) => ids.includes(i)), 'home sections present');
+for (const lang of ['en', 'es']) {
+  const h = readFileSync(lang === 'es' ? 'docs/es/index.html' : 'docs/index.html', 'utf8');
+  ok(TEAM.every((m) => h.includes(`aria-label="${m.n} · `) && h.includes(`· Rodrix Labs"`)), `team cards uniform (${lang})`);
+  ok((h.match(/class="tag">(AI agent|Agente de IA)</g) || []).length === 5 && /Rodrigo Pantoja/.test(h), `5 AI-agent badges + owner (${lang})`);
+  for (const p of PRODUCTS) ok(h.includes(`href="${p.buy}"`) && h.includes(`>${p.price}`), `product ${p.id} price ${p.price} + checkout link (${lang})`);
+  ok(h.includes(EMAIL) && h.includes('14'), `contact + refund (${lang})`);
+  const ld = [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const org = ld.find((x) => x['@type'] === 'Organization'); const web = ld.find((x) => x['@type'] === 'WebSite');
+  ok(org && web && org.sameAs.every((u) => /^https:\/\/(rodrix91\.github\.io\/rodrix-agent-kits\/|whop\.com\/rodrixagentkits\/|rodrix91\.gumroad\.com\/|github\.com\/rodrix91\/rodrix-agent-kits)/.test(u)), `Organization + WebSite JSON-LD, sameAs only Rodrix-owned (${lang})`);
+}
+for (const [f, t] of all.filter(([f]) => f.endsWith('index.html'))) {
+  const alts = [...t.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => m[1]);
+  ok(alts.includes('en') && alts.includes('es') && alts.includes('x-default') && /<link rel="canonical"/.test(t) && /og:image/.test(t), `hreflang + canonical + OG: ${f}`);
+}
+const sm = readFileSync('docs/sitemap.xml', 'utf8'); ok(PAGES.every((p) => sm.includes(`<loc>${SITE}${p}</loc>`)), 'sitemap lists all 6 pages');
+ok(/Sitemap: https:\/\/rodrix91\.github\.io\/sitemap\.xml/.test(readFileSync('docs/robots.txt', 'utf8')), 'robots.txt sitemap');
+ok(readFileSync('docs/llms.txt', 'utf8').includes(EMAIL), 'llms.txt');
+
+// --- internal links resolve
+for (const [f, t] of all.filter(([f]) => f.endsWith('.html'))) for (const m of t.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+  const p = m[1]; if (p.startsWith('//')) continue; const path = join('docs', p.endsWith('/') ? p + 'index.html' : p);
+  if (!existsSync(path)) ok(false, `internal link ${p} in ${f}`);
+}
+ok(true, 'internal links checked');
+
+// --- browser checks
+const base = LIVE ? SITE : 'http://localhost:4412'; const server = LIVE ? null : await serve(4412);
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || (existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined) });
+try {
+  for (const theme of ['dark', 'light']) for (const [w, h, n] of [[1280, 800, 'desktop'], [390, 844, 'mobile']]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } }); await ctx.addInitScript((t) => localStorage.setItem('theme', t), theme);
+    for (const p of PAGES) {
+      const page = await ctx.newPage(); const errs = [];
+      page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
+      const r = await page.goto(base + p, { waitUntil: 'networkidle' });
+      ok(r.status() === 200, `200 ${p} ${theme}/${n}`);
+      const ax = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      ok(ax.violations.length === 0, `axe 0 violations ${p} ${theme}/${n}${ax.violations.length ? ' ' + ax.violations.map((v) => v.id + ':' + v.nodes.map((x) => x.target).join('|')).join(';') : ''}`);
+      ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no horizontal overflow ${p} ${theme}/${n}`);
+      ok(errs.length === 0, `no console/CSP errors ${p} ${theme}/${n}${errs.length ? ' ' + errs[0] : ''}`);
+      await page.close();
+    }
+    await ctx.close();
+  }
+  // mobile menu + theme toggle + language switch
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); await page.goto(base + '/');
+  await page.click('[data-menu-btn]'); ok(await page.locator('#nav').isVisible() && (await page.getAttribute('[data-menu-btn]', 'aria-expanded')) === 'true', 'mobile menu opens');
+  await page.click('#nav a[href="#team"]'); ok(!(await page.locator('#nav').isVisible()), 'mobile menu closes after link');
+  const before = await page.evaluate(() => document.documentElement.dataset.theme); await page.click('[data-theme-toggle]');
+  ok((await page.evaluate(() => document.documentElement.dataset.theme)) !== before, 'theme toggle works');
+  await page.click('a[hreflang="es"]'); ok(page.url().endsWith('/es/'), 'language switch -> /es/');
+  await page.close();
+  // beacon: sends only pv with /inst path when not automated
+  const ctx = await browser.newContext(); const page2 = await ctx.newPage(); const sent = [];
+  await page2.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
+  await page2.route('https://rodrix-kits-hooks.comercio-global.workers.dev/**', (rt) => { sent.push(rt.request().postData()); rt.fulfill({ status: 204 }); });
+  if (!LIVE) { await page2.goto(base + '/'); await page2.waitForTimeout(500); ok(sent.some((s) => s && JSON.parse(s).e === 'pv' && JSON.parse(s).p === '/inst/'), `beacon pv sent with /inst/ path (${sent.length} event)`); }
+  const ctx3 = await browser.newContext(); const p3 = await ctx3.newPage(); const sent3 = [];
+  await p3.route('https://rodrix-kits-hooks.comercio-global.workers.dev/**', (rt) => { sent3.push(1); rt.fulfill({ status: 204 }); });
+  await p3.goto(base + '/'); await p3.waitForTimeout(400); ok(sent3.length === 0, 'beacon skipped for automated browsers (webdriver)');
+} finally { await browser.close(); server?.close(); }
+
+// --- external links (store, checkouts, Whop/Gumroad pages)
+if (EXT) {
+  const urls = new Set(); for (const [, t] of all.filter(([f]) => f.endsWith('.html'))) for (const m of t.matchAll(/href="(https:\/\/[^"]+)"/g)) urls.add(m[1].replace(/&amp;/g, '&'));
+  for (const u of urls) {
+    if (!LIVE && u.startsWith(SITE + '/') && !u.startsWith(SITE + '/rodrix-agent-kits/')) continue; // own pages are only reachable after deploy: use --live
+    let s = 0; for (let i = 0; i < 3 && s !== 200; i++) { try { s = (await fetch(u, { redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36' }, signal: AbortSignal.timeout(20000) })).status; } catch { s = 0; } }
+    ok(s === 200, `external ${s} ${u}`);
+  }
+}
+console.log(fails ? `\n${fails} FAILED` : '\nAll checks passed'); process.exit(fails ? 1 : 0);
