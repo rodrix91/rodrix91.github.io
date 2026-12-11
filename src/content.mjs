@@ -11,12 +11,12 @@ export const LINKS = {
 };
 // Products: real prices and live checkout links (same as the store's src/config.ts)
 export const PRODUCTS = [
-  { id: 'hygiene', price: '$12', per: 'once', buy: 'https://whop.com/checkout/plan_JxbjqvhHbh7dt', via: 'Whop', page: 'kits/agent-config-hygiene-kit/', checkout: 'hygiene' },
+  { id: 'hygiene', price: '$12', per: 'once', buy: 'https://whop.com/checkout/ch_Mctcnvq9w99aVix/', via: 'Whop', page: 'kits/agent-config-hygiene-kit/', checkout: 'hygiene' },
   { id: 'fullstack', price: '$19', per: 'once', buy: 'https://rodrix91.gumroad.com/l/full-stack-pro', via: 'Gumroad', page: 'kits/supabase-rls-security-rules/', checkout: 'full-stack-pro' },
   { id: 'skills', price: '$12', per: 'once', buy: 'https://rodrix91.gumroad.com/l/agent-skills-pack', via: 'Gumroad', page: 'kits/code-review-agent-skill/', checkout: 'agent-skills-pack' },
   { id: 'n8n', price: '$15', per: 'once', buy: 'https://rodrix91.gumroad.com/l/n8n-automation-pack', via: 'Gumroad', page: 'kits/n8n-lead-capture-flow/', checkout: 'n8n-automation-pack' },
-  { id: 'bundle', price: '$29', was: '$58', per: 'once', buy: 'https://whop.com/checkout/plan_ocKnXkBrV1qus', via: 'Whop', page: 'pricing/', checkout: 'all-access', hot: true },
-  { id: 'club', price: '$7', per: 'month', buy: 'https://rodrix91.gumroad.com/l/kit-club', via: 'Gumroad', alt: 'https://whop.com/checkout/plan_wl0RBfMmENiah', page: 'pricing/', checkout: 'kit-club' },
+  { id: 'bundle', price: '$29', was: '$58', per: 'once', buy: 'https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/', via: 'Whop', page: 'pricing/', checkout: 'all-access', hot: true },
+  { id: 'club', price: '$7', per: 'month', buy: 'https://rodrix91.gumroad.com/l/kit-club', via: 'Gumroad', alt: 'https://whop.com/checkout/ch_0clnYxT9fWpgEeV/', page: 'pricing/', checkout: 'kit-club' },
 ];
 export const TEAM = [
   { n: 'Steve', r: { en: 'CEO', es: 'CEO' }, d: { en: 'Sets priorities, coordinates the other agents and reports to Rodrigo.', es: 'Define prioridades, coordina a los demás agentes y rinde cuentas a Rodrigo.' } },
