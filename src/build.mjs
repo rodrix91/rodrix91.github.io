@@ -1,7 +1,7 @@
 // Static generator: node src/build.mjs  ->  docs/  (served by GitHub Pages: main branch, /docs)
 import { mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { SITE, STORE, EMAIL, BEACON, LINKS, PRODUCTS, TEAM, COPY } from './content.mjs';
+import { SITE, STORE, EMAIL, BEACON, LINKS, PRODUCTS, TEAM, COPY, STORE_LIBRARY } from './content.mjs';
 
 const OUT = 'docs';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -93,6 +93,16 @@ function homeBody(lang) {
   }).join('\n');
   const team = TEAM.map((m) => `<article class="card" aria-label="${m.n} · ${esc(m.r[lang])} · Rodrix Labs"><div class="avatar" aria-hidden="true">${m.n[0]}</div><h3>${m.n}</h3><p class="role">${esc(m.r[lang])} · Rodrix Labs</p><p>${esc(m.d[lang])}</p><span class="tag">${esc(c.team.ai)}</span></article>`).join('\n');
   const o = c.team.owner;
+  const ti = es ? 2 : 1; const pre = es ? STORE + 'es/' : STORE;
+  const li = (kind) => (slug, en, esT) => `<li><a href="${pre}${kind}/${slug}/">${esc(ti === 2 ? esT : en)}</a></li>`;
+  const L = es
+    ? { k: 'Biblioteca', h: 'Guías y kits gratis, listos para copiar.', p: 'Guías verificadas y kits gratuitos con licencia MIT de la tienda Rodrix Agent Kits, en español e inglés.', kits: 'Biblioteca de kits', guides: 'Todas las guías', gh: 'Guías destacadas', gk: 'Kits gratis' }
+    : { k: 'Library', h: 'Guides and free kits, ready to copy.', p: 'Verified guides and free MIT-licensed kits from the Rodrix Agent Kits store, in English and Spanish.', kits: 'Kit library', guides: 'All guides', gh: 'Featured guides', gk: 'Free kits' };
+  const library = `<section class="section alt" id="library"><div class="wrap"><div class="head"><span class="kicker">${L.k}</span><h2>${L.h}</h2><p>${L.p}</p></div>
+<div class="lib-links"><a class="btn btn-sm" href="${pre}kits/">${L.kits} →</a><a class="btn btn-sm" href="${pre}guides/">${L.guides} →</a></div>
+<div class="grid lib"><div class="card"><h3>${L.gh}</h3><ul class="lib-list">${STORE_LIBRARY.guides.map(([a, b, c]) => li('guides')(a, b, c)).join('')}</ul></div>
+<div class="card"><h3>${L.gk}</h3><ul class="lib-list">${STORE_LIBRARY.freeKits.map(([a, b, c]) => li('kits')(a, b, c)).join('')}</ul></div></div></div></section>
+`;
   return `<section class="hero" id="top"><div class="wrap hero-grid"><div>
 <span class="eyebrow">${esc(c.eyebrow)}</span>
 <h1><span>${esc(c.h1[0])}</span><span class="dim">${esc(c.h1[1])}</span></h1>
@@ -112,7 +122,7 @@ function homeBody(lang) {
 <section class="section" id="products"><div class="wrap"><div class="head"><span class="kicker">${esc(P.k)}</span><h2>${esc(P.h)}</h2><p>${esc(P.p)}</p></div>
 <div class="grid prod">${prodCards}</div>
 <div class="free"><div><h3>${esc(P.free.h)}</h3><p>${esc(P.free.p)}</p></div><a class="btn btn-primary" href="${free}" data-free>${esc(P.free.cta)}</a></div></div></section>
-<section class="section alt" id="contact"><div class="wrap"><div class="contact"><div><span class="kicker">${esc(c.contact.k)}</span><h2>${esc(c.contact.h)}</h2><p>${esc(c.contact.p)}</p><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a></div><a class="btn btn-primary" href="mailto:${EMAIL}">${esc(c.contact.cta)}</a></div></div></section>`;
+${library}<section class="section" id="contact"><div class="wrap"><div class="contact"><div><span class="kicker">${esc(c.contact.k)}</span><h2>${esc(c.contact.h)}</h2><p>${esc(c.contact.p)}</p><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a></div><a class="btn btn-primary" href="mailto:${EMAIL}">${esc(c.contact.cta)}</a></div></div></section>`;
 }
 const linkify = (p) => p.split(/(https:\/\/[^\s]+[^\s.]|[\w.-]+@[\w-]+\.[\w.-]*\w)/).map((t) => /^https:/.test(t) ? `<a href="${t}">${esc(t)}</a>` : /^[\w.-]+@/.test(t) ? `<a href="mailto:${t}">${t}</a>` : esc(t)).join('');
 const legalBody = (c, d, lang) => `<section class="legal"><div class="wrap"><a class="back" href="${lang === 'es' ? '/es/' : '/'}">← ${esc(c.name)}</a><h1>${esc(d.h)}</h1>${d.body.map(([h, p]) => `<h2>${esc(h)}</h2><p>${linkify(p)}</p>`).join('')}</div></section>`;

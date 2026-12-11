@@ -141,3 +141,26 @@ export const COPY = {
     notFound: { h: 'Página no encontrada', p: 'Esa página no existe.', cta: 'Volver al inicio' },
   },
 };
+
+// Store library links (crawlable plain <a> links from the company site to the store). Titles mirror the store.
+export const STORE_LIBRARY = {
+  guides: [
+    ['claude-md-template', 'CLAUDE.md template for Claude Code (copy-paste example, 2026)', 'Plantilla CLAUDE.md en español para Claude Code (ejemplo para copiar)'],
+    ['agents-md-example', 'AGENTS.md example and template for Codex, Cursor and Claude Code', 'Ejemplo y plantilla de AGENTS.md para Codex, Cursor y Claude Code'],
+    ['claude-code-hooks-examples', "Claude Code hooks examples: block rm -rf, keep rules after compaction, no 'done' while tests fail", "Ejemplos de hooks de Claude Code: bloquear rm -rf, conservar reglas tras compactar y no decir 'listo' con tests en rojo"],
+    ['cursor-rules-nextjs', 'Cursor rules for Next.js 16 (App Router): .mdc example to copy', 'Reglas de Cursor para Next.js 16 (App Router): ejemplo .mdc para copiar'],
+    ['cursor-rules-python', 'Cursor rules for Python (uv, ruff, pytest): .mdc example to copy', 'Reglas de Cursor para Python (uv, ruff, pytest): ejemplo .mdc para copiar'],
+    ['best-cursor-rules-claude-code-packs', 'Best Cursor rules and Claude Code packs in 2026: free vs paid, compared', 'Mejores packs de reglas para Cursor y Claude Code en 2026: gratis vs de pago'],
+  ],
+  freeKits: [
+    ['agent-secrets-safety-pack', 'Agent secrets & safety pack: keep .env away from Claude Code, Cursor and Codex', 'Pack de secretos y seguridad: aleja tu .env de Claude Code, Cursor y Codex'],
+    ['agent-setup-audit-checklist', 'Agent setup audit: 20-check scorecard for CLAUDE.md, AGENTS.md, rules and hooks', 'Auditoría de configuración de agentes: 20 chequeos para CLAUDE.md, AGENTS.md, reglas y hooks'],
+    ['python-cursor-rules', 'Cursor rules for Python: uv, ruff, pytest and mypy .mdc', 'Reglas de Cursor para Python: .mdc con uv, ruff, pytest y mypy'],
+    ['one-source-of-truth', 'One source of truth: AGENTS.md for Claude Code, Cursor and Codex', 'Una sola fuente de verdad: AGENTS.md para Claude Code, Cursor y Codex'],
+    ['agents-md-typescript-monorepo', 'AGENTS.md for a TypeScript monorepo', 'AGENTS.md para un monorepo TypeScript'],
+    ['claude-md-python-data', 'CLAUDE.md for Python data projects', 'CLAUDE.md para proyectos de datos en Python'],
+    ['nextjs-supabase-cursor-rules', 'Next.js 15 + Supabase Cursor rules', 'Reglas de Cursor para Next.js 15 + Supabase'],
+    ['godot-4-gdscript-rules', 'Godot 4 GDScript rules', 'Reglas de GDScript para Godot 4'],
+    ['claude-md-webapp-es', 'CLAUDE.md for Spanish-speaking teams', 'CLAUDE.md para equipos hispanohablantes'],
+  ],
+};
