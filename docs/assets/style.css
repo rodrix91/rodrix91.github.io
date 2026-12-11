@@ -102,3 +102,10 @@ code{font-family:var(--mono);font-size:.9em}
 .legal .back{font:500 var(--t-sm)/1 var(--mono);color:var(--fg-2);text-decoration:none;display:inline-block;margin-bottom:1.6rem}
 .nf{min-height:60vh;display:grid;place-items:center;text-align:center;padding:4rem 0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lib-links{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.2rem}
+.lib{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.lib-list{list-style:none;margin:0;padding:0}
+.lib-list li{border-top:1px solid var(--line);padding:.6rem 0}
+.lib-list li:first-child{border-top:0;padding-top:0}
+.lib-list a{font-size:var(--t-sm);text-decoration:none}
+.lib-list a:hover{text-decoration:underline}

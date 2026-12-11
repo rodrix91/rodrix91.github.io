@@ -42,6 +42,16 @@ for (const [f, t] of all.filter(([f]) => f.endsWith('.html'))) for (const m of t
   if (!existsSync(path)) ok(false, `internal link ${p} in ${f}`);
 }
 ok(true, 'internal links checked');
+// library section: plain <a> links in built HTML to store /kits/, guides index, 6 guides, all free kits (EN + ES)
+for (const [f, pre] of [['docs/index.html', 'https://rodrix91.github.io/rodrix-agent-kits/'], ['docs/es/index.html', 'https://rodrix91.github.io/rodrix-agent-kits/es/']]) {
+  const h = readFileSync(f, 'utf8'); const i = h.indexOf('id="library"'); const sec = i < 0 ? '' : h.slice(i, h.indexOf('</section>', i));
+  const links = new Set([...sec.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]));
+  ok(links.has(pre + 'kits/') && links.has(pre + 'guides/'), `library links store kits + guides index: ${f}`);
+  ok([...links].filter((u) => u.startsWith(pre + 'guides/') && u !== pre + 'guides/').length >= 6, `library links 6 guides: ${f}`);
+  ok([...links].filter((u) => u.startsWith(pre + 'kits/') && u !== pre + 'kits/').length >= 9, `library links free kits: ${f}`);
+  ok(!/<script|<button|onclick/.test(sec), `library links are plain HTML: ${f}`);
+}
+
 
 // --- browser checks
 const base = LIVE ? SITE : 'http://localhost:4412'; const server = LIVE ? null : await serve(4412);
