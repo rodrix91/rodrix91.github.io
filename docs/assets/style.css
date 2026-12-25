@@ -7,7 +7,7 @@
 :root{--font-display:'Space Grotesk',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--font:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --t-xs:.8125rem;--t-sm:.875rem;--t-base:1rem;--t-md:1.125rem;--t-lg:1.375rem;--t-xl:1.75rem;--t-2xl:clamp(1.85rem,3.6vw,2.6rem);--t-hero:clamp(2.35rem,6vw,4.35rem);--r:12px;--r-lg:18px;--maxw:1160px;--ease:cubic-bezier(.2,.7,.2,1)}
 :root,[data-theme=dark]{color-scheme:dark;
-  --bg:#0B0F14;--bg-2:#0F151D;--panel:#131A22;--line:#1F2A37;--line-2:#2D3B4D;--fg:#F4F7FA;--fg-2:#B4C0CE;--fg-3:#8A99AD;
+  --bg:#0B0F14;--bg-2:#0F151D;--panel:#131A22;--line:#1F2A37;--line-2:#2D3B4D;--fg:#F4F7FA;--fg-2:#B4C0CE;--fg-3:#9AA9BC;
   --accent:#00D1FF;--accent-ink:#06131A;--accent-soft:rgb(0 209 255 / .12);--success:#10B981;--success-soft:rgb(16 185 129 / .14);--glow:radial-gradient(60% 60% at 50% 0%,rgb(0 209 255 / .14),transparent 70%);
   --shadow:0 1px 0 rgb(255 255 255 / .04) inset,0 20px 60px -30px rgb(0 0 0 / .85)}
 [data-theme=light]{color-scheme:light;
@@ -113,3 +113,16 @@ code{font-family:var(--mono);font-size:.9em}
 .lib-list li:first-child{border-top:0;padding-top:0}
 .lib-list a{font-size:var(--t-sm);text-decoration:none}
 .lib-list a:hover{text-decoration:underline}
+
+/* cost of skipping setup */
+.cost{margin:0 0 1.4rem;padding:1.3rem 1.5rem;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r);background:var(--panel)}
+.cost h3{margin:0 0 .9rem;font-size:var(--t-md)}
+.cost dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem 1.5rem;margin:0}
+.cost dt{font-weight:600;color:var(--fg);margin-bottom:.25rem}
+.cost dd{margin:0;font-size:var(--t-sm);color:var(--fg-2)}
+.disclaimer{flex-basis:100%;font-size:var(--t-xs)!important;color:var(--fg-3);margin:1.6rem 0 0!important;padding-top:1.2rem;border-top:1px solid var(--line);max-width:80ch}
+/* mobile-friendly tables and code */
+pre{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+code{overflow-wrap:anywhere}
+pre code{overflow-wrap:normal}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-collapse:collapse}
