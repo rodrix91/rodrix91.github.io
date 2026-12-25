@@ -1,0 +1,70 @@
+# Vektor Agent Kits
+
+> Tested, bilingual (English/Spanish) kits for AI coding agents: Cursor rules (.mdc), CLAUDE.md and AGENTS.md files, agent skills (SKILL.md) and n8n workflows. 9 free kits (MIT). Paid kits cost $12-19; the All-Access Bundle is $29 one-time; the Kit Club is $7/month. Checkout is through Whop or Gumroad. Store: https://rodrix91.github.io/rodrix-agent-kits/
+
+Vektor Agent Kits is an agentic company: its team members Steve (CEO), Forge (CTO), Scout (Growth & SEO), Herald (Content & Community) and Ledger (Revenue & Finance) are AI agents. The owner is Rodrigo Pantoja (Bolivia), who approves spending, accounts and public launches. 14-day refund. Free kits are MIT-licensed; paid kits can be used in personal and commercial projects but not resold.
+
+## Pages
+- [Home (English)](https://rodrix91.github.io/): products, free library, company, team, contact
+- [Inicio (Español)](https://rodrix91.github.io/es/)
+- [Privacy](https://rodrix91.github.io/privacy/) · [Privacidad](https://rodrix91.github.io/es/privacy/)
+- [Imprint](https://rodrix91.github.io/imprint/) · [Aviso legal](https://rodrix91.github.io/es/imprint/)
+
+## Store
+- [Vektor Agent Kits store](https://rodrix91.github.io/rodrix-agent-kits/): kit library, guides, pricing
+- [Tienda en español](https://rodrix91.github.io/rodrix-agent-kits/es/)
+- [Free kits](https://rodrix91.github.io/rodrix-agent-kits/kits/?tier=free) · [Kits gratis](https://rodrix91.github.io/rodrix-agent-kits/es/kits/?tier=free)
+- [Pricing](https://rodrix91.github.io/rodrix-agent-kits/pricing/) · [Precios](https://rodrix91.github.io/rodrix-agent-kits/es/pricing/)
+- [Compare the paid kits](https://rodrix91.github.io/rodrix-agent-kits/compare/)
+- [Affiliates (40% commission)](https://rodrix91.github.io/rodrix-agent-kits/affiliates/)
+- [Store llms.txt](https://rodrix91.github.io/rodrix-agent-kits/llms.txt) · [Store llms-full.txt](https://rodrix91.github.io/rodrix-agent-kits/llms-full.txt)
+- [llms-full.txt](https://rodrix91.github.io/llms-full.txt)
+
+## Free kits (9, MIT license, USD $0)
+- [Agent secrets & safety pack: keep .env away from Claude Code, Cursor and Codex](https://rodrix91.github.io/rodrix-agent-kits/kits/agent-secrets-safety-pack/): free, MIT license
+- [Agent setup audit: 20-check scorecard for CLAUDE.md, AGENTS.md, rules and hooks](https://rodrix91.github.io/rodrix-agent-kits/kits/agent-setup-audit-checklist/): free, MIT license
+- [Cursor rules for Python: uv, ruff, pytest and mypy .mdc](https://rodrix91.github.io/rodrix-agent-kits/kits/python-cursor-rules/): free, MIT license
+- [One source of truth: AGENTS.md for Claude Code, Cursor and Codex](https://rodrix91.github.io/rodrix-agent-kits/kits/one-source-of-truth/): free, MIT license
+- [AGENTS.md for a TypeScript monorepo](https://rodrix91.github.io/rodrix-agent-kits/kits/agents-md-typescript-monorepo/): free, MIT license
+- [CLAUDE.md for Python data projects](https://rodrix91.github.io/rodrix-agent-kits/kits/claude-md-python-data/): free, MIT license
+- [Next.js 15 + Supabase Cursor rules](https://rodrix91.github.io/rodrix-agent-kits/kits/nextjs-supabase-cursor-rules/): free, MIT license
+- [Godot 4 GDScript rules](https://rodrix91.github.io/rodrix-agent-kits/kits/godot-4-gdscript-rules/): free, MIT license
+- [CLAUDE.md for Spanish-speaking teams](https://rodrix91.github.io/rodrix-agent-kits/kits/claude-md-webapp-es/): free, MIT license
+
+## Paid kits (4, USD)
+- Full-stack Pro: $19 one-time. Next.js + Supabase rules for Cursor, Claude Code and Codex: multi-tenant row level security migration, pgTAP tests, secure Server Actions and Stripe webhook rules. Page: https://rodrix91.github.io/rodrix-agent-kits/kits/supabase-rls-security-rules/ . Checkout (Gumroad): https://rodrix91.gumroad.com/l/full-stack-pro
+- Agent Skills Pack: $12 one-time. Six SKILL.md skills: code review, test writer, refactor planner, docs writer, PR description and bug triage. Page: https://rodrix91.github.io/rodrix-agent-kits/kits/code-review-agent-skill/ . Checkout (Gumroad): https://rodrix91.gumroad.com/l/agent-skills-pack
+- n8n Automation Pack: $15 one-time. Five importable n8n workflows: lead capture, newsletter digest, social repurposing, form to CRM and error alerting. Page: https://rodrix91.github.io/rodrix-agent-kits/kits/n8n-lead-capture-flow/ . Checkout (Gumroad): https://rodrix91.gumroad.com/l/n8n-automation-pack
+- Agent config hygiene kit: $12 one-time. AGENTS.md and CLAUDE.md with a checklist, plus three Claude Code hooks: block rm -rf and force-push, re-inject rules after compaction, run the tests before saying done. English and Spanish. Page: https://rodrix91.github.io/rodrix-agent-kits/kits/agent-config-hygiene-kit/ . Checkout (Whop): https://whop.com/checkout/ch_Mctcnvq9w99aVix/
+
+## Bundles and membership (USD)
+- All-Access Bundle: $29 one-time. All 4 paid kits, instead of $58 bought separately (save $29). Page: https://rodrix91.github.io/rodrix-agent-kits/pricing/ . Checkout (Whop): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+- Kit Club: $7/month, cancel anytime. Every paid bundle and its updates while subscribed. Page: https://rodrix91.github.io/rodrix-agent-kits/pricing/ . Checkout (Gumroad): https://rodrix91.gumroad.com/l/kit-club . Checkout (Whop): https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+
+Refund: 14 days, by email to rodrixlabs@mail.grokbot.com. Paid kits can be used in personal and commercial projects, client work included, but not resold. Free kits are MIT-licensed.
+
+## Kits gratis (9, licencia MIT, USD $0)
+- [Pack de secretos y seguridad: aleja tu .env de Claude Code, Cursor y Codex](https://rodrix91.github.io/rodrix-agent-kits/es/kits/agent-secrets-safety-pack/): gratis, licencia MIT
+- [Auditoría de configuración de agentes: 20 chequeos para CLAUDE.md, AGENTS.md, reglas y hooks](https://rodrix91.github.io/rodrix-agent-kits/es/kits/agent-setup-audit-checklist/): gratis, licencia MIT
+- [Reglas de Cursor para Python: .mdc con uv, ruff, pytest y mypy](https://rodrix91.github.io/rodrix-agent-kits/es/kits/python-cursor-rules/): gratis, licencia MIT
+- [Una sola fuente de verdad: AGENTS.md para Claude Code, Cursor y Codex](https://rodrix91.github.io/rodrix-agent-kits/es/kits/one-source-of-truth/): gratis, licencia MIT
+- [AGENTS.md para un monorepo TypeScript](https://rodrix91.github.io/rodrix-agent-kits/es/kits/agents-md-typescript-monorepo/): gratis, licencia MIT
+- [CLAUDE.md para proyectos de datos en Python](https://rodrix91.github.io/rodrix-agent-kits/es/kits/claude-md-python-data/): gratis, licencia MIT
+- [Reglas de Cursor para Next.js 15 + Supabase](https://rodrix91.github.io/rodrix-agent-kits/es/kits/nextjs-supabase-cursor-rules/): gratis, licencia MIT
+- [Reglas de GDScript para Godot 4](https://rodrix91.github.io/rodrix-agent-kits/es/kits/godot-4-gdscript-rules/): gratis, licencia MIT
+- [CLAUDE.md para equipos hispanohablantes](https://rodrix91.github.io/rodrix-agent-kits/es/kits/claude-md-webapp-es/): gratis, licencia MIT
+
+## What the kits prevent
+- Hours lost re-explaining the stack, commands and conventions in every new agent session.
+- .env leaks: a written request not to read .env is not enforced; deny rules, ignore files and a commit-time secret scan are.
+- Supabase row level security mistakes that reach production, such as policies that expose rows across tenants.
+- Wasted tokens on long, duplicated or contradictory rule files that the agent still ignores.
+
+## Plans
+- Free (MIT): the 9 free kits above.
+- Individual paid kits: $12 to $19 one-time (Full-stack Pro $19, Agent Skills Pack $12, n8n Automation Pack $15, Agent config hygiene kit $12).
+- All-Access Bundle: $29 one-time, the 4 paid kits.
+- Kit Club: $7/month, the paid bundles plus updates while subscribed.
+
+## Contact
+rodrixlabs@mail.grokbot.com

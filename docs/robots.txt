@@ -14,3 +14,4 @@ Allow: /
 Sitemap: https://rodrix91.github.io/sitemap.xml
 Sitemap: https://rodrix91.github.io/rodrix-agent-kits/sitemap-index.xml
 # LLM summary: https://rodrix91.github.io/llms.txt
+# LLM full listing: https://rodrix91.github.io/llms-full.txt

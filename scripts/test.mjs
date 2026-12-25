@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { serve } from './serve.mjs';
-import { SITE, PRODUCTS, TEAM, EMAIL } from '../src/content.mjs';
+import { SITE, STORE, PRODUCTS, TEAM, EMAIL } from '../src/content.mjs';
 
 const LIVE = process.argv.includes('--live'); const EXT = process.argv.includes('--external') || LIVE;
 let fails = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fails++; };
@@ -22,7 +22,7 @@ for (const lang of ['en', 'es']) {
   const h = readFileSync(lang === 'es' ? 'docs/es/index.html' : 'docs/index.html', 'utf8');
   ok(TEAM.every((m) => h.includes(`aria-label="${m.n} · `) && h.includes(`· Vektor Agent Kits"`)), `team cards uniform (${lang})`);
   ok((h.match(/class="tag">(AI agent|Agente de IA)</g) || []).length === 5 && /Rodrigo Pantoja/.test(h), `5 AI-agent badges + owner (${lang})`);
-  for (const p of PRODUCTS) ok(h.includes(`href="${p.buy}"`) && h.includes(`>${p.price}`), `product ${p.id} price ${p.price} + checkout link (${lang})`);
+  for (const p of PRODUCTS) ok(h.includes(`href="${p.buy}?utm_source=vektor-main&amp;`) && h.includes(`>${p.price}`), `product ${p.id} price ${p.price} + checkout link (${lang})`);
   ok(h.includes(EMAIL) && h.includes('14'), `contact + refund (${lang})`);
   const ld = [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const org = ld.find((x) => x['@type'] === 'Organization'); const web = ld.find((x) => x['@type'] === 'WebSite');
@@ -111,7 +111,7 @@ if (EXT) {
     /https?:\/\/whop\.com\/rodrixagentkits/gi,
   ];
   const stripAllowed = (txt) => ALLOW.reduce((acc, re) => acc.replace(re, ''), txt);
-  const targets = [...htmls, 'docs/llms.txt', 'docs/site.webmanifest'];
+  const targets = [...htmls, 'docs/llms.txt', 'docs/llms-full.txt', 'docs/site.webmanifest'];
   const leaks = [];
   for (const f of targets) {
     const cleaned = stripAllowed(readFileSync(f, 'utf8'));
@@ -121,5 +121,106 @@ if (EXT) {
   ok(leaks.length === 0, `brand guard: 0 non-technical "rodrix" leaks across ${targets.length} public files${leaks.length ? ' — ' + leaks.join(' | ') : ''}`);
   ok(readFileSync('docs/index.html', 'utf8').includes('Vektor Agent Kits') && readFileSync('docs/es/index.html', 'utf8').includes('Vektor Agent Kits'), 'brand guard: Vektor Agent Kits visible on EN and ES home');
   ok(existsSync('docs/site.webmanifest') && JSON.parse(readFileSync('docs/site.webmanifest', 'utf8')).name === 'Vektor Agent Kits', 'site.webmanifest has Vektor Agent Kits name');
+}
+
+// --- sales upgrade checks (SAC-14 scope): order, cost copy, UTM, hreflang, JSON-LD, footer, llms, rel, contrast
+{
+  const { STORE_LIBRARY } = await import('../src/content.mjs');
+  const { withUtm } = await import('../src/utm.mjs');
+  const unesc = (u) => u.replace(/&amp;/g, '&');
+  for (const [f, lang] of [['docs/index.html', 'en'], ['docs/es/index.html', 'es']]) {
+    const h = readFileSync(f, 'utf8');
+    const pos = (id) => h.indexOf(`id="${id}"`);
+    ok(pos('products') > 0 && pos('library') > pos('products') && pos('team') > pos('library') && pos('team') > pos('products'), `products + library above team (${lang})`);
+    const nav = h.slice(h.indexOf('<nav'), h.indexOf('</nav>'));
+    ok(nav.indexOf('#products') < nav.indexOf('#team') && nav.includes('#library'), `nav lists products + library before team (${lang})`);
+    const cost = lang === 'es'
+      ? ['Horas perdidas reexplicando el stack', 'Fugas de .env', 'Errores de RLS de Supabase en producción', 'Tokens desperdiciados']
+      : ['Hours lost re-explaining the stack', '.env leaks', 'Supabase RLS mistakes in production', 'Wasted tokens'];
+    ok(h.includes('class="cost"') && cost.every((c) => h.includes(c)), `cost-of-skipping copy present (${lang})`);
+    ok(h.indexOf('class="cost"') > pos('products') && h.indexOf('class="cost"') < pos('library'), `cost block sits in products (${lang})`);
+  }
+  // UTM helper unit checks
+  const u = new URL(withUtm('https://whop.com/checkout/ch_X/', { medium: 'Products', campaign: 'kit-club', content: 'card buy' }));
+  ok(u.searchParams.get('utm_source') === 'vektor-main' && u.searchParams.get('utm_medium') === 'products' && u.searchParams.get('utm_campaign') === 'kit-club' && u.searchParams.get('utm_content') === 'card-buy', 'withUtm sets the 4 standardized params');
+  ok(withUtm('https://rodrix91.github.io/rodrix-agent-kits/', { medium: 'a', campaign: 'b', content: 'c' }) === 'https://rodrix91.github.io/rodrix-agent-kits/', 'withUtm leaves non-checkout links unchanged');
+  let threw = false; try { withUtm('https://whop.com/x', { medium: 'a' }); } catch { threw = true; }
+  ok(threw, 'withUtm refuses a checkout link missing medium/campaign/content');
+  ok(/from '\.\/utm\.mjs'/.test(readFileSync('src/build.mjs', 'utf8')), 'build uses the single UTM helper');
+  const offers = new Set(PRODUCTS.flatMap((p) => [p.checkout]));
+  for (const f of htmls) {
+    const t = readFileSync(f, 'utf8');
+    const checkout = [...t.matchAll(/<a\b[^>]*href="(https:\/\/(?:[a-z0-9-]+\.)?(?:whop\.com|gumroad\.com)[^"]*)"[^>]*>/gi)];
+    for (const m of checkout) {
+      const q = new URL(unesc(m[1])).searchParams;
+      const good = q.get('utm_source') === 'vektor-main' && q.get('utm_medium') && offers.has(q.get('utm_campaign')) && q.get('utm_content');
+      ok(good, `UTM on checkout link ${m[1]} in ${f}`);
+      ok(/rel="[^"]*noopener[^"]*"/.test(m[0]) && /rel="[^"]*noreferrer[^"]*"/.test(m[0]), `rel noopener noreferrer on ${m[1]} in ${f}`);
+    }
+    for (const m of t.matchAll(/<a\b[^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)) {
+      const host = new URL(unesc(m[1])).hostname;
+      if (host === 'rodrix91.github.io') continue;
+      const rel = (m[0].match(/rel="([^"]*)"/) || [])[1] || '';
+      ok(/\bnoopener\b/.test(rel) && /\bnoreferrer\b/.test(rel), `external link rel noopener noreferrer: ${m[1]} in ${f}`);
+    }
+    const disc = f.includes('/es/') ? 'Vektor Agent Kits es independiente y no está afiliado ni respaldado por Anthropic, Cursor, OpenAI, n8n ni Supabase.' : 'Vektor Agent Kits is independent and not affiliated with or endorsed by Anthropic, Cursor, OpenAI, n8n or Supabase.';
+    ok(t.includes(`<p class="disclaimer">${disc}</p>`), `footer trademark disclaimer (${f.includes('/es/') ? 'es' : 'en'}): ${f}`);
+  }
+  for (const f of ['docs/imprint/index.html', 'docs/es/imprint/index.html']) ok(/Rodrigo Pantoja/.test(readFileSync(f, 'utf8')), `imprint keeps Rodrigo Pantoja as legal owner: ${f}`);
+
+  // hreflang reciprocal + clean canonicals on every indexable page
+  const pagesMap = { '/': 'docs/index.html', '/es/': 'docs/es/index.html', '/privacy/': 'docs/privacy/index.html', '/es/privacy/': 'docs/es/privacy/index.html', '/imprint/': 'docs/imprint/index.html', '/es/imprint/': 'docs/es/imprint/index.html' };
+  const fileOf = (url) => pagesMap[url.replace(SITE, '')];
+  for (const [path, f] of Object.entries(pagesMap)) {
+    const t = readFileSync(f, 'utf8');
+    const canon = (t.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
+    ok(canon === SITE + path && !/[?#]/.test(canon), `clean canonical ${path}`);
+    const alts = Object.fromEntries([...t.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]));
+    const en = path.startsWith('/es/') ? path.replace('/es/', '/') : path;
+    const es = path.startsWith('/es/') ? path : '/es' + path;
+    ok(alts.en === SITE + en && alts.es === SITE + es && alts['x-default'] === SITE + en && Object.keys(alts).length === 3, `hreflang en/es/x-default ${path}`);
+    for (const h of ['en', 'es']) {
+      const other = readFileSync(fileOf(alts[h]), 'utf8');
+      const back = Object.fromEntries([...other.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]));
+      ok(back.en === alts.en && back.es === alts.es && back['x-default'] === alts['x-default'], `hreflang reciprocal ${path} <-> ${h}`);
+    }
+    ok((t.match(/<link rel="canonical"/g) || []).length === 1, `single canonical ${path}`);
+  }
+  // JSON-LD Organization + Product/Offer USD
+  for (const [f, lang] of [['docs/index.html', 'en'], ['docs/es/index.html', 'es']]) {
+    const h = readFileSync(f, 'utf8');
+    const ld = [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    ok(ld.some((x) => x['@type'] === 'Organization' && x.name === 'Vektor Agent Kits'), `JSON-LD Organization (${lang})`);
+    const list = ld.find((x) => x['@type'] === 'ItemList');
+    const prods = list ? list.itemListElement.map((e) => e.item) : [];
+    const paid = prods.filter((p) => p.offers.price !== '0');
+    const want = { hygiene: '12', fullstack: '19', skills: '12', n8n: '15', bundle: '29', club: '7' };
+    ok(paid.length === 6 && PRODUCTS.every((p) => paid.some((x) => x['@id'] === `${SITE}/#offer-${p.checkout}` && x.offers.price === want[p.id] && x.offers.priceCurrency === 'USD' && x.offers.url === p.buy)), `JSON-LD Product/Offer USD for 6 paid offers (${lang})`);
+    const club = paid.find((x) => x['@id'] === `${SITE}/#offer-kit-club`);
+    ok(club && club.offers.priceSpecification?.billingDuration === 'P1M', `JSON-LD Kit Club monthly price spec (${lang})`);
+    ok(prods.filter((p) => p.offers.price === '0' && p.offers.priceCurrency === 'USD').length === 9 && STORE_LIBRARY.freeKits.length === 9, `JSON-LD 9 free kits at USD 0 (${lang})`);
+  }
+  // llms files in build
+  for (const f of ['docs/llms.txt', 'docs/llms-full.txt']) {
+    ok(existsSync(f), `${f} exists`);
+    const t = existsSync(f) ? readFileSync(f, 'utf8') : '';
+    ok(STORE_LIBRARY.freeKits.every(([slug]) => t.includes(`${STORE}kits/${slug}/`)), `${f} lists the 9 free kits`);
+    for (const p of PRODUCTS) ok(t.includes(p.buy) && t.includes(p.price), `${f} lists ${p.id} ${p.price} + checkout`);
+    ok(t.includes(PRODUCTS.find((p) => p.id === 'club').alt), `${f} lists Kit Club Whop checkout`);
+    ok(/All-Access Bundle: \$29 one-time/.test(t) && /Kit Club: \$7\/month/.test(t), `${f} All-Access $29 + Kit Club $7/month`);
+  }
+  // contrast: secondary text tokens vs backgrounds, WCAG AA >= 4.5
+  const cssT = readFileSync('src/style.css', 'utf8');
+  const lum = (hex) => { const c = hex.match(/../g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const tok = (block, name) => (block.match(new RegExp(name + ':#([0-9A-Fa-f]{6})')) || [])[1];
+  const dark = cssT.slice(cssT.indexOf('[data-theme=dark]'), cssT.indexOf('[data-theme=light]'));
+  const light = cssT.slice(cssT.indexOf('[data-theme=light]'));
+  for (const [name, block, bgs] of [['dark', dark, ['--bg', '--panel', '--bg-2']], ['light', light, ['--bg', '--panel', '--bg-2']]]) for (const fg of ['--fg-2', '--fg-3']) for (const bg of bgs) {
+    const ratio = cr(tok(block, fg), tok(block, bg));
+    ok(ratio >= 4.5, `contrast ${name} ${fg} on ${bg} = ${ratio.toFixed(2)} (>= 4.5)`);
+  }
+  ok(tok(dark, '--fg-3').toUpperCase() === '9AA9BC', 'dark secondary text raised to #9AA9BC');
+  ok(/table\{display:block;max-width:100%;overflow-x:auto/.test(cssT) && /pre\{overflow-x:auto/.test(cssT), 'tables and code blocks scroll on mobile');
 }
 console.log(fails ? `\n${fails} FAILED` : '\nAll checks passed'); process.exit(fails ? 1 : 0);
