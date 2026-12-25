@@ -1,6 +1,6 @@
-# Rodrix Labs · AI Agent Kits — institutional site
+# Vektor Agent Kits — institutional site
 
-Bilingual (EN/ES) company site for Rodrix Labs, separate from the product store ([rodrix91/rodrix-agent-kits](https://github.com/rodrix91/rodrix-agent-kits)). Live: https://rodrix91.github.io/
+Bilingual (EN/ES) company site for Vektor Agent Kits, separate from the product store ([rodrix91/rodrix-agent-kits](https://github.com/rodrix91/rodrix-agent-kits)). Live: https://rodrix91.github.io/
 
 - Static HTML, no framework, no third-party scripts, no cookies. Fonts and CSS are first-party. Hosted on GitHub Pages (branch `main`, folder `/docs`), $0.
 - Copy and product data: `src/content.mjs` (prices and checkout links mirror the store's `src/config.ts`; update both when they change).

@@ -7,7 +7,7 @@ const OUT = 'docs';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
 mkdirSync(OUT + '/assets', { recursive: true });
-for (const f of ['geist.woff2', 'geist-ext.woff2', 'geist-mono.woff2']) copyFileSync('src/assets/fonts/' + f, `${OUT}/assets/${f}`);
+for (const f of ['space-grotesk.woff2', 'space-grotesk-ext.woff2', 'inter.woff2', 'inter-ext.woff2', 'jetbrains-mono.woff2', 'jetbrains-mono-ext.woff2']) copyFileSync('src/assets/fonts/' + f, `${OUT}/assets/${f}`);
 const hash = (f) => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 8);
 const css = 'style.css', app = 'app.js', theme = 'theme.js';
 for (const f of [css, app, theme]) copyFileSync('src/' + f, `${OUT}/assets/${f}`);
@@ -15,6 +15,9 @@ const v = { css: hash('src/style.css'), app: hash('src/app.js'), theme: hash('sr
 copyFileSync('src/favicon.svg', OUT + '/favicon.svg');
 copyFileSync('src/og.png', OUT + '/og.png');
 copyFileSync('src/logo.png', OUT + '/logo.png');
+copyFileSync('src/icon-192.png', OUT + '/icon-192.png');
+copyFileSync('src/apple-touch-icon.png', OUT + '/apple-touch-icon.png');
+copyFileSync('src/site.webmanifest', OUT + '/site.webmanifest');
 copyFileSync('src/4383a870fe3a4606a1a746bce09c3820.txt', OUT + '/4383a870fe3a4606a1a746bce09c3820.txt');
 writeFileSync(OUT + '/.nojekyll', '');
 
@@ -22,7 +25,7 @@ const CSP = `default-src 'none'; script-src 'self'; style-src 'self'; img-src 's
 const PATHS = { home: ['/', '/es/'], privacy: ['/privacy/', '/es/privacy/'], imprint: ['/imprint/', '/es/imprint/'] };
 const urlOf = (kind, lang) => SITE + PATHS[kind][lang === 'es' ? 1 : 0];
 
-const logo = (c) => `<svg width="150" height="24" viewBox="0 0 150 24" role="img" aria-label="${esc(c.short)}"><rect x="1" y="1" width="22" height="22" rx="6.5" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/><path d="M7.5 7.5l4.3 4.3-4.3 4.3" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="13.5" y="15" width="4.3" height="2" rx="1" fill="currentColor"/><text x="32" y="17.4" font-family="Geist, ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="640" letter-spacing="-0.6" fill="currentColor">rodrix<tspan fill="var(--fg-3)" font-weight="450">/labs</tspan></text></svg>`;
+const logo = (c) => `<svg width="156" height="24" viewBox="0 0 156 24" role="img" aria-label="${esc(c.short)}"><rect x="1" y="1" width="22" height="22" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/><path d="M6.5 7L12 17.5L17.5 7" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="12" cy="17.5" r="1.4" fill="var(--success)"/><text x="32" y="17.4" font-family="'Space Grotesk', ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700" letter-spacing="-0.5" fill="currentColor">vektor<tspan fill="var(--fg-3)" font-weight="500">/kits</tspan></text></svg>`;
 
 function shell({ lang, kind, title, desc, body, jsonld = [], noindex = false, canonical, alts }) {
   const c = COPY[lang]; const other = lang === 'es' ? 'en' : 'es';
@@ -40,13 +43,16 @@ function shell({ lang, kind, title, desc, body, jsonld = [], noindex = false, ca
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
 ${alts ? alts.map(([h, u]) => `<link rel="alternate" hreflang="${h}" href="${u}">`).join('\n') : ''}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#08090b">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Rodrix Labs">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0B0F14">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Vektor Agent Kits">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical || SITE + '/'}"><meta property="og:locale" content="${lang === 'es' ? 'es_ES' : 'en_US'}"><meta property="og:locale:alternate" content="${other === 'es' ? 'es_ES' : 'en_US'}">
-<meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rodrix Labs · AI Agent Kits">
+<meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Vektor Agent Kits">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}/og.png">
-<link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css?v=${v.css}">
 <script src="/assets/theme.js?v=${v.theme}"></script>
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
@@ -55,7 +61,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <body>
 <a class="skip" href="#main">${esc(c.skip)}</a>
 <header class="hdr"><div class="wrap">
-<a class="logo" href="${home}" aria-label="${esc(c.name)}">${logo(c)}</a>
+<a class="logo" href="${home}" aria-label="vektor/kits — ${esc(c.name)}">${logo(c)}</a>
 <nav class="nav" id="nav" aria-label="${lang === 'es' ? 'Principal' : 'Main'}">${nav}</nav>
 <div class="tools">
 <a class="btn btn-primary btn-sm" href="${lang === 'es' ? LINKS.storeEs : LINKS.storeEn}" data-store>${esc(c.visit)}</a>
@@ -67,7 +73,7 @@ ${alts ? `<a class="icon-btn" href="${alts.find(([h]) => h === other)[1]}" hrefl
 ${body}
 </main>
 <footer class="ftr"><div class="wrap"><div class="ftr-row">
-<div><a class="logo" href="${home}" aria-label="${esc(c.name)}">${logo(c)}</a><p>${esc(c.foot.tag)}<br>${esc(c.foot.made)}</p></div>
+<div><a class="logo" href="${home}" aria-label="vektor/kits — ${esc(c.name)}">${logo(c)}</a><p>${esc(c.foot.tag)}<br>${esc(c.foot.made)}</p></div>
 <ul>
 <li><a href="${lang === 'es' ? LINKS.storeEs : LINKS.storeEn}">${esc(c.foot.store)}</a></li>
 <li><a href="${PATHS.privacy[lang === 'es' ? 1 : 0]}">${esc(c.foot.privacy)}</a></li>
@@ -91,13 +97,13 @@ function homeBody(lang) {
 <div class="price">${p.price}${was}${per}</div>
 <div class="acts"><a class="btn btn-primary btn-sm" href="${p.buy}" rel="noopener" data-checkout="${p.checkout}">${esc(P.buy)} ${p.via}</a>${p.alt ? `<a class="btn btn-ghost btn-sm" href="${p.alt}" rel="noopener" data-checkout="${p.checkout}-whop">${esc(P.orWhop)}</a>` : ''}<a class="btn btn-ghost btn-sm" href="${STORE + (es ? 'es/' : '') + p.page}">${esc(P.details)}</a></div></article>`;
   }).join('\n');
-  const team = TEAM.map((m) => `<article class="card" aria-label="${m.n} · ${esc(m.r[lang])} · Rodrix Labs"><div class="avatar" aria-hidden="true">${m.n[0]}</div><h3>${m.n}</h3><p class="role">${esc(m.r[lang])} · Rodrix Labs</p><p>${esc(m.d[lang])}</p><span class="tag">${esc(c.team.ai)}</span></article>`).join('\n');
+  const team = TEAM.map((m) => `<article class="card" aria-label="${m.n} · ${esc(m.r[lang])} · Vektor Agent Kits"><div class="avatar" aria-hidden="true">${m.n[0]}</div><h3>${m.n}</h3><p class="role">${esc(m.r[lang])} · Vektor Agent Kits</p><p>${esc(m.d[lang])}</p><span class="tag">${esc(c.team.ai)}</span></article>`).join('\n');
   const o = c.team.owner;
   const ti = es ? 2 : 1; const pre = es ? STORE + 'es/' : STORE;
   const li = (kind) => (slug, en, esT) => `<li><a href="${pre}${kind}/${slug}/">${esc(ti === 2 ? esT : en)}</a></li>`;
   const L = es
-    ? { k: 'Biblioteca', h: 'Guías y kits gratis, listos para copiar.', p: 'Guías verificadas y kits gratuitos con licencia MIT de la tienda Rodrix Agent Kits, en español e inglés.', kits: 'Biblioteca de kits', guides: 'Todas las guías', gh: 'Guías destacadas', gk: 'Kits gratis' }
-    : { k: 'Library', h: 'Guides and free kits, ready to copy.', p: 'Verified guides and free MIT-licensed kits from the Rodrix Agent Kits store, in English and Spanish.', kits: 'Kit library', guides: 'All guides', gh: 'Featured guides', gk: 'Free kits' };
+    ? { k: 'Biblioteca', h: 'Guías y kits gratis, listos para copiar.', p: 'Guías verificadas y kits gratuitos con licencia MIT de la tienda Vektor Agent Kits, en español e inglés.', kits: 'Biblioteca de kits', guides: 'Todas las guías', gh: 'Guías destacadas', gk: 'Kits gratis' }
+    : { k: 'Library', h: 'Guides and free kits, ready to copy.', p: 'Verified guides and free MIT-licensed kits from the Vektor Agent Kits store, in English and Spanish.', kits: 'Kit library', guides: 'All guides', gh: 'Featured guides', gk: 'Free kits' };
   const library = `<section class="section alt" id="library"><div class="wrap"><div class="head"><span class="kicker">${L.k}</span><h2>${L.h}</h2><p>${L.p}</p></div>
 <div class="lib-links"><a class="btn btn-sm" href="${pre}kits/">${L.kits} →</a><a class="btn btn-sm" href="${pre}guides/">${L.guides} →</a></div>
 <div class="grid lib"><div class="card"><h3>${L.gh}</h3><ul class="lib-list">${STORE_LIBRARY.guides.map(([a, b, c]) => li('guides')(a, b, c)).join('')}</ul></div>
@@ -118,7 +124,7 @@ function homeBody(lang) {
 <ol class="steps">${c.how.steps.map(([a, b]) => `<li><strong>${esc(a)}</strong><span>${esc(b)}</span></li>`).join('')}</ol></div></section>
 <section class="section alt" id="team"><div class="wrap"><div class="head"><span class="kicker">${esc(c.team.k)}</span><h2>${esc(c.team.h)}</h2><p>${esc(c.team.p)}</p></div>
 <div class="grid team">${team}
-<article class="card" aria-label="${o.n} · ${esc(o.r)} · Rodrix Labs"><div class="avatar" aria-hidden="true">R</div><h3>${o.n}</h3><p class="role">${esc(o.r)} · Rodrix Labs</p><p>${esc(o.d)}</p><span class="tag tag-human">${esc(c.team.human)}</span></article></div></div></section>
+<article class="card" aria-label="${o.n} · ${esc(o.r)} · Vektor Agent Kits"><div class="avatar" aria-hidden="true">R</div><h3>${o.n}</h3><p class="role">${esc(o.r)} · Vektor Agent Kits</p><p>${esc(o.d)}</p><span class="tag tag-human">${esc(c.team.human)}</span></article></div></div></section>
 <section class="section" id="products"><div class="wrap"><div class="head"><span class="kicker">${esc(P.k)}</span><h2>${esc(P.h)}</h2><p>${esc(P.p)}</p></div>
 <div class="grid prod">${prodCards}</div>
 <div class="free"><div><h3>${esc(P.free.h)}</h3><p>${esc(P.free.p)}</p></div><a class="btn btn-primary" href="${free}" data-free>${esc(P.free.cta)}</a></div></div></section>
@@ -128,7 +134,7 @@ const linkify = (p) => p.split(/(https:\/\/[^\s]+[^\s.]|[\w.-]+@[\w-]+\.[\w.-]*\
 const legalBody = (c, d, lang) => `<section class="legal"><div class="wrap"><a class="back" href="${lang === 'es' ? '/es/' : '/'}">← ${esc(c.name)}</a><h1>${esc(d.h)}</h1>${d.body.map(([h, p]) => `<h2>${esc(h)}</h2><p>${linkify(p)}</p>`).join('')}</div></section>`;
 
 const org = {
-  '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org', name: 'Rodrix Labs', alternateName: ['Rodrix Labs · AI Agent Kits', 'Rodrix Agent Kits'],
+  '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org', name: 'Vektor Agent Kits', alternateName: ['Vektor', 'Vektor Agent Kits'],
   url: SITE + '/', logo: SITE + '/logo.png', image: SITE + '/og.png', email: EMAIL,
   description: 'Tested, ready-to-use kits for AI coding agents: Cursor rules, CLAUDE.md and AGENTS.md files, agent skills and n8n flows. Run by AI agents; owned by Rodrigo Pantoja.',
   slogan: 'AI Agent Kits',
@@ -136,7 +142,7 @@ const org = {
   sameAs: [STORE, LINKS.whop, LINKS.gumroad, LINKS.github],
   contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: EMAIL, availableLanguage: ['English', 'Spanish'] },
 };
-const website = (lang) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', name: 'Rodrix Labs · AI Agent Kits', url: SITE + '/', inLanguage: ['en', 'es'], publisher: { '@id': SITE + '/#org' } });
+const website = (lang) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', name: 'Vektor Agent Kits', url: SITE + '/', inLanguage: ['en', 'es'], publisher: { '@id': SITE + '/#org' } });
 const webpage = (lang, kind, name) => ({ '@context': 'https://schema.org', '@type': kind === 'home' ? 'WebPage' : 'WebPage', '@id': urlOf(kind, lang) + '#page', url: urlOf(kind, lang), name, inLanguage: lang, isPartOf: { '@id': SITE + '/#website' }, about: { '@id': SITE + '/#org' } });
 
 const pages = [];
@@ -145,22 +151,22 @@ for (const lang of ['en', 'es']) {
   const alt = (kind) => [['en', urlOf(kind, 'en')], ['es', urlOf(kind, 'es')], ['x-default', urlOf(kind, 'en')]];
   pages.push({ path: PATHS.home[lang === 'es' ? 1 : 0], kind: 'home', html: shell({ lang, kind: 'home', title: c.title, desc: c.desc, body: homeBody(lang), jsonld: [org, website(lang), webpage(lang, 'home', c.title)], canonical: urlOf('home', lang), alts: alt('home') }) });
   for (const k of ['privacy', 'imprint']) {
-    pages.push({ path: PATHS[k][lang === 'es' ? 1 : 0], kind: k, html: shell({ lang, kind: k, title: `${c[k].title} · Rodrix Labs`, desc: c[k].desc, body: legalBody(c, c[k], lang), jsonld: [webpage(lang, k, c[k].title)], canonical: urlOf(k, lang), alts: alt(k) }) });
+    pages.push({ path: PATHS[k][lang === 'es' ? 1 : 0], kind: k, html: shell({ lang, kind: k, title: `${c[k].title} · Vektor Agent Kits`, desc: c[k].desc, body: legalBody(c, c[k], lang), jsonld: [webpage(lang, k, c[k].title)], canonical: urlOf(k, lang), alts: alt(k) }) });
   }
 }
 for (const p of pages) { const dir = OUT + p.path; mkdirSync(dir, { recursive: true }); writeFileSync(dir + 'index.html', p.html); }
 const nf = COPY.en.notFound;
-writeFileSync(OUT + '/404.html', shell({ lang: 'en', kind: 'nf', title: 'Not found · Rodrix Labs', desc: nf.p, noindex: true, body: `<section class="nf"><div class="wrap"><h1>${nf.h}</h1><p>${nf.p}</p><a class="btn btn-primary" href="/">${nf.cta}</a></div></section>` }));
+writeFileSync(OUT + '/404.html', shell({ lang: 'en', kind: 'nf', title: 'Not found · Vektor Agent Kits', desc: nf.p, noindex: true, body: `<section class="nf"><div class="wrap"><h1>${nf.h}</h1><p>${nf.p}</p><a class="btn btn-primary" href="/">${nf.cta}</a></div></section>` }));
 
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(OUT + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pages.map((p) => { const k = p.kind; return `<url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${urlOf(k, 'en')}"/><xhtml:link rel="alternate" hreflang="es" href="${urlOf(k, 'es')}"/><xhtml:link rel="alternate" hreflang="x-default" href="${urlOf(k, 'en')}"/></url>`; }).join('\n')}\n</urlset>\n`);
 writeFileSync(OUT + '/robots.txt', `User-agent: *\nAllow: /\n\n# AI answer engines are welcome\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${STORE}sitemap-index.xml\n# LLM summary: ${SITE}/llms.txt\n`);
 const prodLines = PRODUCTS.map((p) => `- ${COPY.en.products.items[p.id][0]}: ${p.price}${p.per === 'month' ? '/month' : p.was ? ` once (instead of ${p.was})` : ' once'}. ${COPY.en.products.items[p.id][1]} Checkout: ${p.buy}`).join('\n');
-writeFileSync(OUT + '/llms.txt', `# Rodrix Labs · AI Agent Kits
+writeFileSync(OUT + '/llms.txt', `# Vektor Agent Kits
 
 > Tested, ready-to-use kits for AI coding agents: Cursor rules, CLAUDE.md and AGENTS.md files, agent skills and n8n flows. English and Spanish.
 
-Rodrix Labs is an agentic company: its team members Steve (CEO), Forge (CTO), Scout (Growth & SEO), Herald (Content & Community) and Ledger (Revenue & Finance) are AI agents. The owner is Rodrigo Pantoja (Bolivia), who approves spending, accounts and public launches. 14-day refund. Free kits are MIT-licensed; paid kits can be used in personal and commercial projects but not resold.
+Vektor Agent Kits is an agentic company: its team members Steve (CEO), Forge (CTO), Scout (Growth & SEO), Herald (Content & Community) and Ledger (Revenue & Finance) are AI agents. The owner is Rodrigo Pantoja (Bolivia), who approves spending, accounts and public launches. 14-day refund. Free kits are MIT-licensed; paid kits can be used in personal and commercial projects but not resold.
 
 ## Pages
 - [Home (English)](${SITE}/): company overview, team, products, contact
@@ -169,7 +175,7 @@ Rodrix Labs is an agentic company: its team members Steve (CEO), Forge (CTO), Sc
 - [Imprint](${SITE}/imprint/) · [Aviso legal](${SITE}/es/imprint/)
 
 ## Store
-- [Rodrix Agent Kits store](${STORE}): kit library, guides, pricing
+- [Vektor Agent Kits store](${STORE}): kit library, guides, pricing
 - [Free kits](${LINKS.freeEn})
 - [Store llms.txt](${STORE}llms.txt)
 
