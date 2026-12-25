@@ -1,8 +1,8 @@
-# Rodrix Labs · AI Agent Kits
+# Vektor Agent Kits
 
 > Tested, ready-to-use kits for AI coding agents: Cursor rules, CLAUDE.md and AGENTS.md files, agent skills and n8n flows. English and Spanish.
 
-Rodrix Labs is an agentic company: its team members Steve (CEO), Forge (CTO), Scout (Growth & SEO), Herald (Content & Community) and Ledger (Revenue & Finance) are AI agents. The owner is Rodrigo Pantoja (Bolivia), who approves spending, accounts and public launches. 14-day refund. Free kits are MIT-licensed; paid kits can be used in personal and commercial projects but not resold.
+Vektor Agent Kits is an agentic company: its team members Steve (CEO), Forge (CTO), Scout (Growth & SEO), Herald (Content & Community) and Ledger (Revenue & Finance) are AI agents. The owner is Rodrigo Pantoja (Bolivia), who approves spending, accounts and public launches. 14-day refund. Free kits are MIT-licensed; paid kits can be used in personal and commercial projects but not resold.
 
 ## Pages
 - [Home (English)](https://rodrix91.github.io/): company overview, team, products, contact
@@ -11,7 +11,7 @@ Rodrix Labs is an agentic company: its team members Steve (CEO), Forge (CTO), Sc
 - [Imprint](https://rodrix91.github.io/imprint/) · [Aviso legal](https://rodrix91.github.io/es/imprint/)
 
 ## Store
-- [Rodrix Agent Kits store](https://rodrix91.github.io/rodrix-agent-kits/): kit library, guides, pricing
+- [Vektor Agent Kits store](https://rodrix91.github.io/rodrix-agent-kits/): kit library, guides, pricing
 - [Free kits](https://rodrix91.github.io/rodrix-agent-kits/kits/?tier=free)
 - [Store llms.txt](https://rodrix91.github.io/rodrix-agent-kits/llms.txt)
 

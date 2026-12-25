@@ -20,7 +20,7 @@ const ids = [...readFileSync('docs/index.html', 'utf8').matchAll(/ id="([^"]+)"/
 ok(['what', 'how', 'team', 'products', 'contact'].every((i) => ids.includes(i)), 'home sections present');
 for (const lang of ['en', 'es']) {
   const h = readFileSync(lang === 'es' ? 'docs/es/index.html' : 'docs/index.html', 'utf8');
-  ok(TEAM.every((m) => h.includes(`aria-label="${m.n} · `) && h.includes(`· Rodrix Labs"`)), `team cards uniform (${lang})`);
+  ok(TEAM.every((m) => h.includes(`aria-label="${m.n} · `) && h.includes(`· Vektor Agent Kits"`)), `team cards uniform (${lang})`);
   ok((h.match(/class="tag">(AI agent|Agente de IA)</g) || []).length === 5 && /Rodrigo Pantoja/.test(h), `5 AI-agent badges + owner (${lang})`);
   for (const p of PRODUCTS) ok(h.includes(`href="${p.buy}"`) && h.includes(`>${p.price}`), `product ${p.id} price ${p.price} + checkout link (${lang})`);
   ok(h.includes(EMAIL) && h.includes('14'), `contact + refund (${lang})`);
@@ -98,5 +98,28 @@ if (EXT) {
     let s = 0; for (let i = 0; i < 3 && s !== 200; i++) { try { s = (await fetch(u, { redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36' }, signal: AbortSignal.timeout(20000) })).status; } catch { s = 0; } }
     ok(s === 200, `external ${s} ${u}`);
   }
+}
+// --- Vektor brand guard: no non-technical "rodrix" leaks in docs HTML, llms.txt or site.webmanifest
+{
+  const ALLOW = [
+    /https?:\/\/rodrix91\.github\.io/gi,
+    /\/rodrix-agent-kits\b/gi,
+    /https?:\/\/github\.com\/rodrix91/gi,
+    /https?:\/\/rodrix91\.gumroad\.com/gi,
+    /rodrixlabs@mail\.grokbot\.com/gi,
+    /https?:\/\/rodrix-kits-hooks\.comercio-global\.workers\.dev/gi,
+    /https?:\/\/whop\.com\/rodrixagentkits/gi,
+  ];
+  const stripAllowed = (txt) => ALLOW.reduce((acc, re) => acc.replace(re, ''), txt);
+  const targets = [...htmls, 'docs/llms.txt', 'docs/site.webmanifest'];
+  const leaks = [];
+  for (const f of targets) {
+    const cleaned = stripAllowed(readFileSync(f, 'utf8'));
+    const m = cleaned.match(/.{0,30}rodrix.{0,30}/i);
+    if (m) leaks.push(`${f}: ${m[0]}`);
+  }
+  ok(leaks.length === 0, `brand guard: 0 non-technical "rodrix" leaks across ${targets.length} public files${leaks.length ? ' — ' + leaks.join(' | ') : ''}`);
+  ok(readFileSync('docs/index.html', 'utf8').includes('Vektor Agent Kits') && readFileSync('docs/es/index.html', 'utf8').includes('Vektor Agent Kits'), 'brand guard: Vektor Agent Kits visible on EN and ES home');
+  ok(existsSync('docs/site.webmanifest') && JSON.parse(readFileSync('docs/site.webmanifest', 'utf8')).name === 'Vektor Agent Kits', 'site.webmanifest has Vektor Agent Kits name');
 }
 console.log(fails ? `\n${fails} FAILED` : '\nAll checks passed'); process.exit(fails ? 1 : 0);

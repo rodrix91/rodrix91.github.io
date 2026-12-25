@@ -1,0 +1,27 @@
+{
+  "name": "Vektor Agent Kits",
+  "short_name": "Vektor",
+  "description": "Tested, bilingual (EN/ES) kits for AI coding agents: Cursor rules, CLAUDE.md, AGENTS.md, skills and n8n flows.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B0F14",
+  "theme_color": "#0B0F14",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
